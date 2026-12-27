@@ -51,6 +51,12 @@ Before that, in your Firebase project:
 
 For development, run `npm run server` and `npm run dev` in two terminals (`npm run dev -- --mode demo` for demo mode).
 
+## Look and assistant
+
+Light and dark themes (follows the device, with a toggle), a bottom tab bar on phones, and a visit assistant at `/assistant` that turns "deposit a cheque in Half Way Tree" into a branch, service and wait.
+
+The assistant uses a language model through Vercel AI Gateway **only if it is enabled on the account** (Vercel asks for a payment card to unlock its free credit), or if `AI_GATEWAY_API_KEY` is set. Otherwise it uses built-in keyword matching and says so under each answer. Either way, waits and dates come from the queue and forecast, not from a model.
+
 ## Demand forecast
 
 The `/forecast` page shows expected daily customers for the next 14 open days, a tellers-needed calculator, history, model accuracy and data quality. **It runs on synthetic data** and is not evidence about any real branch.
