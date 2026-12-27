@@ -14,6 +14,9 @@ import CsoPage from './components/cso/CsoPage';
 import AuthGuard from './components/Auth/AuthGuard';
 import AuthRedirect from './components/Auth/AuthRedirect';
 import NotificationsPage from './pages/NotificationsPage';
+import JoinPage from './prequeue/JoinPage';
+import TicketPage from './prequeue/TicketPage';
+import StaffPage from './prequeue/StaffPage';
 import './App.css';
 
 const App: React.FC = () => {
@@ -21,6 +24,9 @@ const App: React.FC = () => {
     <Router>
       <Routes>
         {/* Public routes */}
+        <Route path="/queue" element={<JoinPage />} />
+        <Route path="/queue/ticket/:id" element={<TicketPage />} />
+        <Route path="/queue/staff" element={<StaffPage />} />
         <Route path="/" element={<LandingPage />} />
         <Route
           path="/login"

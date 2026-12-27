@@ -1,50 +1,51 @@
-# React + TypeScript + Vite
+# PreQue
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A pre-queue for banks and service offices in Jamaica: take a number from your phone, arrive near your turn, and check in with a code shown inside the branch.
 
-Currently, two official plugins are available:
+The branches in `server/config/branches.json` are **made-up samples**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What works
 
-## Expanding the ESLint configuration
+| Who | Can do | Page |
+|---|---|---|
+| Customer | See the line, join (also before opening), check in, track position, cancel | `/queue` |
+| Staff | Show the check-in code, call next, mark served or no-show, add walk-ins, download arrival counts | `/queue/staff` |
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+No name, phone number or account details are collected for the pre-queue.
 
-- Configure the top-level `parserOptions` property like this:
+The older sign-up, application, admin and officer screens (Firebase) are still in the app and are **not** connected to this queue.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Run it
+
+Needs Node 24 or later.
+
+```powershell
+npm ci
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```powershell
+$env:STAFF_KEY = "choose-a-long-key"; npm start
 ```
+
+Open http://127.0.0.1:8787/queue. For development, run `npm run server` and `npm run dev` in two terminals.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `STAFF_KEY` | random, printed at start | Key for the staff desk |
+| `PORT` | 8787 | Server port |
+| `HOST` | 127.0.0.1 | Set to `0.0.0.0` to allow other devices |
+| `DATA_FILE` | `server/data/queue.json` | Where tickets are kept |
+
+## Test it
+
+```powershell
+npm test
+```
+
+```powershell
+npm run typecheck:server
+```
+
+`npm run build` fails on type errors in the older screens that predate the pre-queue; `npm start` uses `vite build`, which skips type checking.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the rules, design choices, limits and roadmap.

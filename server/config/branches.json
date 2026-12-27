@@ -1,0 +1,38 @@
+{
+  "note": "Fictional sample branches for development. Replace with real ones only with the organisation's permission.",
+  "branches": [
+    {
+      "id": "hwt-bank", "prefix": "HWT", "name": "Sample Bank - Half Way Tree", "parish": "St. Andrew",
+      "kind": "bank", "opens": "08:30", "closes": "14:30", "openDays": [1, 2, 3, 4, 5],
+      "counters": 3, "dailyLimit": 200,
+      "services": [
+        { "id": "teller", "name": "Teller (cash and cheques)", "minutes": 6 },
+        { "id": "cs", "name": "Customer service", "minutes": 15 }
+      ]
+    },
+    {
+      "id": "mobay-bank", "prefix": "MBY", "name": "Sample Bank - Montego Bay", "parish": "St. James",
+      "kind": "bank", "opens": "08:30", "closes": "14:30", "openDays": [1, 2, 3, 4, 5],
+      "counters": 2, "dailyLimit": 150,
+      "services": [
+        { "id": "teller", "name": "Teller (cash and cheques)", "minutes": 6 },
+        { "id": "cs", "name": "Customer service", "minutes": 15 }
+      ]
+    },
+    {
+      "id": "kgn-office", "prefix": "KGN", "name": "Sample Service Office - Kingston", "parish": "Kingston",
+      "kind": "office", "opens": "09:00", "closes": "16:00", "openDays": [1, 2, 3, 4, 5],
+      "counters": 2, "dailyLimit": 100,
+      "services": [
+        { "id": "general", "name": "General enquiries", "minutes": 10 },
+        { "id": "docs", "name": "Forms and documents", "minutes": 12 }
+      ]
+    }
+  ],
+  "holidaysNote": "Check against the official Government of Jamaica list before real use.",
+  "holidays": [
+    "2026-12-25", "2026-12-26",
+    "2027-01-01", "2027-02-10", "2027-03-26", "2027-03-29", "2027-05-24",
+    "2027-08-02", "2027-08-06", "2027-10-18", "2027-12-25", "2027-12-27"
+  ]
+}
