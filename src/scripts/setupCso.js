@@ -17,7 +17,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const CSO_EMAIL = 'cso@preque.com';
-const CSO_PASSWORD = 'cso123456';
+const CSO_PASSWORD = process.env.CSO_PASSWORD;
+if (!CSO_PASSWORD) {
+  console.error('Set the CSO_PASSWORD environment variable first.');
+  process.exit(1);
+}
 
 async function setupCso() {
   try {
@@ -49,7 +53,6 @@ async function setupCso() {
 
     // console.log (debugged)('CSO user created successfully');
     // console.log (debugged)('Email:', CSO_EMAIL);
-    // console.log (debugged)('Password:', CSO_PASSWORD);
     // console.log (debugged)('CSO UID:', userCredential.user.uid);
     
     process.exit(0);

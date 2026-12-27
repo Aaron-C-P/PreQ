@@ -48,3 +48,7 @@ export default tseslint.config({
   },
 })
 ```
+
+## Staff accounts
+
+No passwords are kept in the code. The setup scripts read `ADMIN_PASSWORD` or `CSO_PASSWORD` from the environment. Admin sign-in only admits accounts that have a document in the `adminUsers` collection; with the included Firestore rules, create the first one in the Firebase console. Users added by an admin receive an email link to set their password.
