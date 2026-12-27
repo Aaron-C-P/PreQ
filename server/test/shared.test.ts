@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { cacheStorage } from '../cache.ts';
 import { sharedRunner, type Saved, type SharedStorage } from '../shared.ts';
 import type { Config } from '../types.ts';
 
@@ -50,4 +51,16 @@ test('a wrong arrival code is still counted when the request fails', async () =>
     await assert.rejects(run((q) => q.arrive(ticket.id, ticket.token, wrong), false));
   }
   await assert.rejects(run((q) => q.arrive(ticket.id, ticket.token, code), false), /Too many/);
+});
+
+test('the runtime-cache store refuses a write made from an old copy', async () => {
+  const kept = new Map<string, unknown>();
+  const storage = cacheStorage({
+    get: async (key: string) => kept.get(key) ?? null,
+    set: async (key: string, value: unknown) => void kept.set(key, value),
+  } as unknown as Parameters<typeof cacheStorage>[0]);
+  const data = { secret: 's', tickets: [] };
+  const first = await storage.write(data, undefined);
+  assert.equal(await storage.write(data, undefined), null);
+  assert.equal((await storage.read())?.version, first);
 });

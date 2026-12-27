@@ -40,7 +40,7 @@ The queue server does not check Firebase sign-ins: its desk uses the separate st
 
 ## Hosted on Vercel
 
-`api/index.ts` reuses `server/handler.ts`. Instead of one long-running process, `server/shared.ts` loads the queue from a private Blob file for each request and writes it back only if nobody else has in between (ETag check), redoing the work otherwise.
+`api/index.ts` reuses `server/handler.ts`. Instead of one long-running process, `server/shared.ts` loads the queue (from a private Blob file, or the runtime cache in `server/cache.ts` when no store is connected) for each request and writes it back only if nobody else has in between (ETag check), redoing the work otherwise.
 
 ## Forecasting
 

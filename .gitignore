@@ -28,3 +28,6 @@ server/data/
 analytics/output/
 __pycache__/
 .vercel
+
+.vercel
+.env*

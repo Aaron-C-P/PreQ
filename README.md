@@ -71,7 +71,7 @@ Reports: [dataset inventory](docs/reports/dataset-inventory.md), [exploratory an
 
 ## Hosting on Vercel
 
-`vercel.json` builds the demo front end and serves the queue from `api/index.ts`, storing tickets in a private Vercel Blob store connected to the project. Unless a `STAFF_KEY` environment variable is set, the staff key is the public `demo1234`, so treat the hosted site as a demonstration only. Screens refresh every 15 seconds to stay within the free storage allowance; if that allowance runs out, Vercel blocks the store until it resets.
+`vercel.json` builds the demo front end and serves the queue from `api/index.ts`, storing tickets in a private Vercel Blob store if one is connected to the project. Without one it uses Vercel's runtime cache, which costs nothing but can lose tickets. Unless a `STAFF_KEY` environment variable is set, the staff key is the public `demo1234`, so treat the hosted site as a demonstration only. Screens refresh every 15 seconds to keep storage use low.
 
 ## Check it
 
