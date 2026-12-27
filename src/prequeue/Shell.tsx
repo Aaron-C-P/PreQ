@@ -8,6 +8,7 @@ const Shell: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
         <Link to="/queue" className="text-xl font-bold">PreQue</Link>
         <nav className="flex gap-4 text-sm text-blue-100">
           <Link to="/" className="hover:text-white">Home</Link>
+          <Link to="/forecast" className="hover:text-white">Forecast</Link>
           <Link to="/queue/staff" className="hover:text-white">Staff</Link>
         </nav>
       </div>

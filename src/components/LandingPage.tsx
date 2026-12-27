@@ -52,6 +52,7 @@ const LandingPage: React.FC = () => {
               Admin Login
             </Link>
             <Link to="/cso/login" className="text-blue-100 underline self-center">Officer login</Link>
+            <Link to="/forecast" className="text-blue-100 underline self-center">Demand forecast</Link>
           </div>
         </div>
 

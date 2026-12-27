@@ -1,0 +1,22 @@
+{
+  "label": "SYNTHETIC. Invented to exercise the software. Not observations of any real branch.",
+  "seed": 20261227,
+  "start": "2023-01-02",
+  "end": "2026-12-24",
+  "branches": {
+    "hwt-bank": { "base": 220, "source": "assumed, no source" },
+    "mobay-bank": { "base": 150, "source": "assumed, no source" },
+    "kgn-office": { "base": 90, "source": "assumed, no source" }
+  },
+  "weekday": { "values": [1.25, 0.95, 0.9, 0.95, 1.2], "source": "assumed, no source (Monday to Friday)" },
+  "payday": { "day": 25, "uplift": 0.3, "source": "uplift assumed; government pay is usually around the 25th (Jamaica Observer)" },
+  "fortnightly": { "uplift": 0.1, "source": "assumed; fortnightly pay is common (Jamaica Gleaner estimate)" },
+  "nis_pension": { "day": 15, "uplift": 0.12, "source": "uplift assumed; scheduled day follows a JIS notice and actual dates can move" },
+  "december": { "uplift": 0.16, "source": "size borrowed from national ATM volumes (BOJ), which are not branch visits" },
+  "around_holiday": { "uplift": 0.15, "source": "assumed, no source (first open day before or after a holiday)" },
+  "trend_per_year": { "value": -0.02, "source": "assumed, no source" },
+  "noise_shape": { "value": 40, "source": "assumed; gamma-Poisson noise" },
+  "shock": { "start": "2025-10-28", "end": "2025-11-14", "multiplier": 0.55, "source": "assumed size; dates echo Hurricane Melissa" },
+  "missing_rate": { "value": 0.01, "source": "assumed, no source" },
+  "average_minutes": { "value": 8, "source": "assumed service mix" }
+}

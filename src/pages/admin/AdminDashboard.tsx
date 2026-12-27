@@ -6,6 +6,7 @@ import AdminApplications from './applications/AdminApplications';
 import AdminQueue from './queue/AdminQueue';
 import AdminUsers from './users/AdminUsers';
 import AdminReports from './reports/AdminReports';
+import ForecastView from '../../forecast/ForecastView';
 
 const AdminDashboard: React.FC = () => {
   return (
@@ -16,6 +17,7 @@ const AdminDashboard: React.FC = () => {
         <Route path="queue" element={<AdminQueue />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="reports" element={<AdminReports />} />
+        <Route path="forecast" element={<ForecastView />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>

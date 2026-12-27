@@ -25,3 +25,6 @@ dist-ssr
 
 # Pre-queue runtime data
 server/data/
+analytics/output/
+__pycache__/
+.vercel

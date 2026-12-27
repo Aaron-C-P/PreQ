@@ -3,6 +3,7 @@ import { api, Board, BranchSummary, usePolled } from './api';
 import Shell, { Alert } from './Shell';
 
 const loadBranches = () => api<BranchSummary[]>('/branches');
+const loadHint = () => api<{ demoStaffKey: string | null }>('/hint');
 const KEY = 'prequeue-staff-key';
 
 const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () => void }> = ({ branch, staffKey, onSignOut }) => {
@@ -112,6 +113,7 @@ export const StaffDesk: React.FC = () => {
   const { data: branches, error } = usePolled(loadBranches, 60000);
   const [staffKey, setStaffKey] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [draft, setDraft] = useState('');
+  const { data: hint } = usePolled(loadHint, 3600000);
   const [branchId, setBranchId] = useState('');
   const branch = branches?.find((b) => b.id === branchId) ?? branches?.[0];
 
@@ -131,6 +133,9 @@ export const StaffDesk: React.FC = () => {
             <input type="password" value={draft} onChange={(e) => setDraft(e.target.value)} required
               className="mt-1 block w-full border rounded-md p-2" />
           </label>
+          {hint?.demoStaffKey && (
+            <p className="text-sm text-gray-500">Public demonstration. Staff key: {hint.demoStaffKey}</p>
+          )}
           <button className="btn-primary">Open desk</button>
         </form>
       ) : branch && (

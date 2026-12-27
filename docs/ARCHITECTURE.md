@@ -38,9 +38,17 @@ The queue server does not check Firebase sign-ins: its desk uses the separate st
 - Tickets are never pruned.
 - Holiday list needs checking against the official one.
 
-## Roadmap
+## Hosted on Vercel
 
-1. Pilot with one organisation, with its written permission.
-2. Collect arrival counts (the CSV export). Public data has no branch-level arrivals, so this is what a demand forecast needs.
-3. Compare simple forecasting baselines on those counts, with chronological validation.
-4. SMS notice when the turn is near; database; staff accounts.
+`api/index.ts` reuses `server/handler.ts`. Instead of one long-running process, `server/shared.ts` loads the queue from a private Blob file for each request and writes it back only if nobody else has in between (ETag check), redoing the work otherwise.
+
+## Forecasting
+
+```
+analytics/data.py (generate or load, validate) --> models.py (baselines, models, time-ordered tests)
+    --> run.py --> docs/reports/*.md + public/forecast.json --> src/forecast/ForecastView.tsx
+```
+
+It runs offline, so the site needs no Python server. The earlier plan proposed Streamlit, Plotly and DuckDB; a page inside the existing React app and plain CSV files cover the same need with one deployment. PostgreSQL and a separate forecasting API are deferred until real, changing data exists.
+
+See [ROADMAP.md](ROADMAP.md).

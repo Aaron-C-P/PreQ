@@ -12,9 +12,15 @@ export interface Data { secret: string; tickets: Ticket[] }
 export class Store {
   data: Data;
   private path?: string;
+  /** True once something has changed since loading. */
+  dirty = false;
 
-  constructor(path?: string) {
+  constructor(path?: string, loaded?: Data) {
     this.path = path;
+    if (loaded) {
+      this.data = loaded;
+      return;
+    }
     this.data = path && existsSync(path)
       ? (JSON.parse(readFileSync(path, 'utf8')) as Data)
       : { secret: randomBytes(32).toString('hex'), tickets: [] };
@@ -22,6 +28,7 @@ export class Store {
   }
 
   save(): void {
+    this.dirty = true;
     if (!this.path) return;
     mkdirSync(dirname(this.path), { recursive: true });
     writeFileSync(`${this.path}.tmp`, JSON.stringify(this.data));

@@ -8,6 +8,7 @@ const menuItems = [
   { path: '/admin/queue', label: 'Queue Management' },
   { path: '/admin/users', label: 'Users' },
   { path: '/admin/reports', label: 'Reports' },
+  { path: '/admin/forecast', label: 'Forecast' },
 ];
 
 const AdminSidebar: React.FC = () => {

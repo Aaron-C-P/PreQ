@@ -49,6 +49,30 @@ Before that, in your Firebase project:
 
 For development, run `npm run server` and `npm run dev` in two terminals (`npm run dev -- --mode demo` for demo mode).
 
+## Demand forecast
+
+The `/forecast` page shows expected daily customers for the next 14 open days, a tellers-needed calculator, history, model accuracy and data quality. **It runs on synthetic data** and is not evidence about any real branch.
+
+The Python pipeline in `analytics/` produces it (Python 3.12 or later):
+
+```powershell
+pip install -r analytics/requirements.txt
+```
+
+```powershell
+python analytics/run.py
+```
+
+```powershell
+python -m unittest discover -s analytics/tests
+```
+
+Reports: [dataset inventory](docs/reports/dataset-inventory.md), [exploratory analysis](docs/reports/eda.md), [modelling](docs/reports/modelling.md). [Roadmap](docs/ROADMAP.md).
+
+## Hosting on Vercel
+
+`vercel.json` builds the demo front end and serves the queue from `api/index.ts`, storing tickets in a private Vercel Blob store connected to the project. Unless a `STAFF_KEY` environment variable is set, the staff key is the public `demo1234`, so treat the hosted site as a demonstration only. Screens refresh every 15 seconds to stay within the free storage allowance; if that allowance runs out, Vercel blocks the store until it resets.
+
 ## Check it
 
 ```powershell

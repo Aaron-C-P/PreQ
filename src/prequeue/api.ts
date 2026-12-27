@@ -29,7 +29,10 @@ export async function api<T>(path: string, body?: unknown, headers: Record<strin
   return data as T;
 }
 
-/** Re-reads on an interval so queue positions stay current. */
+// Hosted copies poll less often, to stay within the storage allowance.
+const MIN_POLL_MS = Number(import.meta.env.VITE_MIN_POLL_MS ?? 0);
+
+/** Re-reads on an interval so queue positions stay current, pausing while the page is hidden. */
 export function usePolled<T>(load: () => Promise<T>, everyMs = 5000) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
@@ -44,8 +47,15 @@ export function usePolled<T>(load: () => Promise<T>, everyMs = 5000) {
 
   useEffect(() => {
     refresh();
-    const timer = setInterval(refresh, everyMs);
-    return () => clearInterval(timer);
+    const whenVisible = () => {
+      if (!document.hidden) refresh();
+    };
+    const timer = setInterval(whenVisible, Math.max(everyMs, MIN_POLL_MS));
+    document.addEventListener('visibilitychange', whenVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', whenVisible);
+    };
   }, [refresh, everyMs]);
 
   return { data, error, refresh };
