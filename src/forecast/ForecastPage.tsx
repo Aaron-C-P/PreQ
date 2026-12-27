@@ -3,7 +3,7 @@ import Shell from '../prequeue/Shell';
 import ForecastView from './ForecastView';
 
 const ForecastPage: React.FC = () => (
-  <Shell title="Demand forecast">
+  <Shell wide title="Demand forecast" intro="How busy each branch is likely to be, and how many tellers that takes.">
     <ForecastView />
   </Shell>
 );

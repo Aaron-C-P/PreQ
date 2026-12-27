@@ -18,6 +18,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import JoinPage from './prequeue/JoinPage';
 import TicketPage from './prequeue/TicketPage';
 import StaffPage from './prequeue/StaffPage';
+import AssistantPage from './assistant/AssistantPage';
 import ForecastPage from './forecast/ForecastPage';
 
 const App: React.FC = () => {
@@ -30,6 +31,7 @@ const App: React.FC = () => {
         <Route path="/queue/ticket/:id" element={<TicketPage />} />
         <Route path="/queue/staff" element={<StaffPage />} />
         <Route path="/forecast" element={<ForecastPage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/" element={<LandingPage />} />
         <Route
           path="/login"

@@ -1,13 +1,37 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { CalendarDaysIcon, TicketIcon } from '@heroicons/react/24/outline';
+import clsx from 'clsx';
 import { api, BranchSummary, saveTicket, savedTickets, usePolled, waitText } from './api';
 import Shell, { Alert } from './Shell';
 
 const loadBranches = () => api<BranchSummary[]>('/branches');
+type Quietest = Record<string, string>;
 
-const BranchCard: React.FC<{ branch: BranchSummary; onError: (message: string) => void }> = ({ branch, onError }) => {
+const dayName = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-JM', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** The least busy of each branch's next five forecast days. */
+function useQuietestDays(): Quietest {
+  const [days, setDays] = useState<Quietest>({});
+  useEffect(() => {
+    fetch('/forecast.json')
+      .then((r) => r.json())
+      .then((data: { branches: { id: string; forecast: { date: string; expected: number }[] }[] }) => {
+        const today = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+        setDays(Object.fromEntries(data.branches.map((b) => {
+          const soon = b.forecast.filter((d) => d.date >= today).slice(0, 5).sort((x, y) => x.expected - y.expected);
+          return [b.id, soon[0]?.date ?? ''];
+        })));
+      })
+      .catch(() => undefined);
+  }, []);
+  return days;
+}
+
+const BranchCard: React.FC<{ branch: BranchSummary; quietest?: string; wanted?: string | null; onError: (message: string) => void }> = ({ branch, quietest, wanted, onError }) => {
   const navigate = useNavigate();
-  const [serviceId, setServiceId] = useState(branch.services[0].id);
+  const [serviceId, setServiceId] = useState(branch.services.find((s) => s.id === wanted)?.id ?? branch.services[0].id);
   const [priority, setPriority] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -22,41 +46,49 @@ const BranchCard: React.FC<{ branch: BranchSummary; onError: (message: string) =
       setBusy(false);
     }
   };
+  const short = branch.estimate.maxMinutes <= 15;
 
   return (
-    <section className="card p-4 space-y-3">
-      <div className="flex justify-between gap-4">
+    <section className="card p-5 flex flex-col gap-3 animate-rise">
+      <div className="flex justify-between items-start gap-3">
         <div>
-          <h2 className="font-semibold text-gray-900">{branch.name}</h2>
-          <p className="text-sm text-gray-500">
-            {branch.parish} · {branch.opens}–{branch.closes} · queue for {branch.serviceDate}
-          </p>
+          <h2 className="font-semibold text-gray-900 dark:text-white">{branch.name}</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{branch.parish} · {branch.opens}–{branch.closes}</p>
         </div>
-        <div className="text-right">
-          <p className="font-semibold text-blue-700">{waitText(branch.estimate)}</p>
-          <p className="text-xs text-gray-500">{branch.estimate.aheadTotal} in line</p>
-        </div>
+        <span className={clsx('shrink-0 rounded-full px-3 py-1 text-sm font-semibold', short
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+          : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300')}>
+          {waitText(branch.estimate)}
+        </span>
       </div>
-
+      <p className="text-sm text-gray-600 dark:text-slate-400">
+        {branch.estimate.aheadTotal} in line · queue for {dayName(branch.serviceDate)}
+      </p>
+      {quietest && (
+        <p className="flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
+          <CalendarDaysIcon className="h-4 w-4" /> Quietest soon: {dayName(quietest)} (sample forecast)
+        </p>
+      )}
       {branch.waitByHour.length > 0 && (
-        <p className="text-xs text-gray-600">
+        <p className="text-xs text-gray-500 dark:text-slate-400">
           Typical wait by arrival time: {branch.waitByHour.map((h) => `${h.hour}:00 ${h.minutes} min`).join(' · ')}
         </p>
       )}
-
-      <label className="block text-sm text-gray-700">
-        Service
-        <select value={serviceId} onChange={(e) => setServiceId(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 p-2">
-          {branch.services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      </label>
-      <label className="flex items-center gap-2 text-sm text-gray-700">
-        <input type="checkbox" checked={priority} onChange={(e) => setPriority(e.target.checked)} />
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className="sr-only">Service</legend>
+        {branch.services.map((s) => (
+          <button key={s.id} type="button" aria-pressed={s.id === serviceId} onClick={() => setServiceId(s.id)}
+            className={clsx('chip', s.id === serviceId && '!border-blue-600 !bg-blue-600 !text-white')}>
+            {s.name}
+          </button>
+        ))}
+      </fieldset>
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300">
+        <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={priority} onChange={(e) => setPriority(e.target.checked)} />
         Priority (elderly, pregnant or disabled). Staff may check.
       </label>
-      <button onClick={join} disabled={busy} className="btn-primary w-full disabled:opacity-50">
-        Join the queue
+      <button onClick={join} disabled={busy} className="btn-primary mt-auto w-full disabled:opacity-50">
+        {busy ? 'Joining…' : 'Join the queue'}
       </button>
     </section>
   );
@@ -65,22 +97,33 @@ const BranchCard: React.FC<{ branch: BranchSummary; onError: (message: string) =
 const JoinPage: React.FC = () => {
   const { data, error } = usePolled(loadBranches, 15000);
   const [joinError, setJoinError] = useState('');
+  const [params] = useSearchParams();
+  const quietest = useQuietestDays();
   const mine = Object.keys(savedTickets());
+  const chosen = params.get('branch');
+  const ordered = data && [...data].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen));
 
   return (
-    <Shell title="Join the line before you get there">
-      <p className="text-gray-600">
-        Take a number now, then check in with the code shown inside the branch when you arrive.
-        We do not ask for your name or account details.
-      </p>
-      <p className="text-xs text-amber-700">Demo: the branches listed are made-up samples.</p>
+    <Shell wide title="Join the line before you get there"
+      intro="Take a number now, then check in with the code shown inside the branch. No name or account details needed.">
       {mine.length > 0 && (
-        <Link to={`/queue/ticket/${mine[mine.length - 1]}`} className="block card p-3 text-blue-700 font-medium">
-          View my latest ticket →
+        <Link to={`/queue/ticket/${mine[mine.length - 1]}`} className="card flex items-center gap-3 p-4 font-medium text-blue-700 dark:text-blue-300">
+          <TicketIcon className="h-6 w-6" /> View my latest ticket →
         </Link>
       )}
       <Alert message={joinError || error} />
-      {data?.map((branch) => <BranchCard key={branch.id} branch={branch} onError={setJoinError} />)}
+      {!data && !error && (
+        <div className="grid gap-4 md:grid-cols-2" aria-label="Loading branches">
+          {[0, 1].map((i) => <div key={i} className="card h-56 animate-pulse bg-gray-100 dark:bg-slate-900" />)}
+        </div>
+      )}
+      <div className="grid gap-4 md:grid-cols-2">
+        {ordered?.map((branch) => (
+          <BranchCard key={branch.id} branch={branch} quietest={quietest[branch.id]} onError={setJoinError}
+            wanted={branch.id === chosen ? params.get('service') : null} />
+        ))}
+      </div>
+      <p className="text-xs text-gray-500 dark:text-slate-400">Demo: the branches listed are made-up samples.</p>
     </Shell>
   );
 };

@@ -60,8 +60,8 @@ const UserManagement: React.FC = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">User Management</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">User Management</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Total Users: {users.length}
           </p>
         </div>
@@ -74,7 +74,7 @@ const UserManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+        <div className="bg-red-50 dark:bg-red-950/50 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded relative">
           <span className="block sm:inline">{error}</span>
         </div>
       )}

@@ -92,8 +92,8 @@ const SettingsPage: React.FC = () => {
     <div className="max-w-4xl mx-auto">
       <div className="space-y-8">
         {/* Password Change Section */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Change Password</h2>
+        <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Change Password</h2>
           <form onSubmit={handlePasswordChange} className="space-y-4">
             <InputField
               label="Current Password"
@@ -130,8 +130,8 @@ const SettingsPage: React.FC = () => {
         </div>
 
         {/* Email Change Section */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Change Email</h2>
+        <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Change Email</h2>
           <form onSubmit={handleEmailChange} className="space-y-4">
             <InputField
               label="New Email Address"
@@ -160,10 +160,10 @@ const SettingsPage: React.FC = () => {
         </div>
 
         {/* Delete Account Section */}
-        <div className="bg-white shadow rounded-lg p-6">
+        <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
           <h2 className="text-xl font-semibold text-red-600 mb-6">Delete Account</h2>
-          <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
-            <p className="text-sm text-red-700">
+          <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-md p-4 mb-4">
+            <p className="text-sm text-red-700 dark:text-red-300">
               Warning: This action cannot be undone. All your data will be permanently deleted.
             </p>
           </div>
@@ -196,12 +196,12 @@ const SettingsPage: React.FC = () => {
 
         {/* Error and Success Messages */}
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-md">
+          <div className="p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-md">
             <p className="text-red-600 text-sm">{error}</p>
           </div>
         )}
         {successMessage && (
-          <div className="p-4 bg-green-50 border border-green-200 rounded-md">
+          <div className="p-4 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-900 rounded-md">
             <p className="text-green-600 text-sm">{successMessage}</p>
           </div>
         )}

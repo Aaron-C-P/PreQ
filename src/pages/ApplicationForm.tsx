@@ -110,11 +110,11 @@ const ApplicationForm: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Tax Application Form</h2>
+      <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Tax Application Form</h2>
 
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+          <div className="mb-4 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-md">
             <p className="text-red-600 text-sm">{error}</p>
           </div>
         )}
@@ -122,12 +122,12 @@ const ApplicationForm: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Service Selection */}
           <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Service Selection</h3>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Service Selection</h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Application Type</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">Application Type</label>
                 <select
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   value={formData.applicationType}
                   onChange={(e) => {
                     setFormData(prev => ({
@@ -143,9 +143,9 @@ const ApplicationForm: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Tax Service</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">Tax Service</label>
                 <select
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   value={formData.serviceId}
                   onChange={(e) => setFormData(prev => ({ ...prev, serviceId: e.target.value }))}
                   required
@@ -158,7 +158,7 @@ const ApplicationForm: React.FC = () => {
                   ))}
                 </select>
                 {formData.serviceId && (
-                  <p className="mt-2 text-sm text-gray-500">
+                  <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
                     {taxServices.find(s => s.id === formData.serviceId)?.description}
                   </p>
                 )}
@@ -168,7 +168,7 @@ const ApplicationForm: React.FC = () => {
 
           {/* Personal Information */}
           <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Personal Information</h3>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Personal Information</h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <InputField
                 label="Full Name"
@@ -207,12 +207,12 @@ const ApplicationForm: React.FC = () => {
 
           {/* Tax Information */}
           <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Tax Information</h3>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Tax Information</h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Tax Year</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">Tax Year</label>
                 <select
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   value={formData.taxInfo.taxYear}
                   onChange={(e) => handleChange('taxInfo', 'taxYear', parseInt(e.target.value))}
                   required
@@ -236,9 +236,9 @@ const ApplicationForm: React.FC = () => {
                 required
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700">Filing Status</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">Filing Status</label>
                 <select
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   value={formData.taxInfo.filingStatus}
                   onChange={(e) => handleChange('taxInfo', 'filingStatus', e.target.value)}
                   required
@@ -250,16 +250,16 @@ const ApplicationForm: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Dependents</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">Dependents</label>
                 <div className="mt-2 space-y-4">
                   <div className="flex items-center">
                     <input
                       type="checkbox"
                       checked={formData.taxInfo.hasDependents}
                       onChange={(e) => handleChange('taxInfo', 'hasDependents', e.target.checked)}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 border-gray-300 dark:border-slate-700 rounded"
                     />
-                    <label className="ml-2 block text-sm text-gray-700">
+                    <label className="ml-2 block text-sm text-gray-700 dark:text-slate-300">
                       I have dependents
                     </label>
                   </div>

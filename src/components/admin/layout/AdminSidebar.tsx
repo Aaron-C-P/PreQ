@@ -15,11 +15,11 @@ const AdminSidebar: React.FC = () => {
   const location = useLocation();
 
   return (
-    <div className="w-64 bg-gray-800 text-white p-6">
-      <Link to="/admin" className="block">
+    <nav className="md:w-60 shrink-0 bg-gray-900 text-white p-3 md:p-6 dark:border-r dark:border-slate-800">
+      <Link to="/admin" className="hidden md:block">
         <h2 className="text-2xl font-bold text-yellow-400 mb-6">PreQue</h2>
       </Link>
-      <ul className="space-y-4">
+      <ul className="flex gap-4 overflow-x-auto whitespace-nowrap text-sm md:block md:space-y-4 md:text-base">
         {menuItems.map((item) => (
           <li key={item.path}>
             <Link
@@ -36,7 +36,7 @@ const AdminSidebar: React.FC = () => {
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 };
 

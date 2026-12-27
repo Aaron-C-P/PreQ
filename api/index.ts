@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import forecast from '../public/forecast.json' with { type: 'json' };
 import config from '../server/config/branches.json' with { type: 'json' };
 import { blobStorage } from '../server/blob.ts';
 import { cacheStorage } from '../server/cache.ts';
@@ -18,6 +19,7 @@ const handle = createHandler(sharedRunner(config, storage, undefined, hasBlob ? 
   staffKey,
   demoKey: staffKey === DEMO_KEY ? DEMO_KEY : undefined,
   trustProxy: true,
+  forecast,
 });
 
 // vercel.json sends every /api/... request here, with the rest of the path in "route".

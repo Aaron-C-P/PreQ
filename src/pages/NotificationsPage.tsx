@@ -31,13 +31,13 @@ const NotificationsPage: React.FC = () => {
   const getNotificationColor = (type: Notification['type']) => {
     switch (type) {
       case 'success':
-        return 'bg-green-50 text-green-800';
+        return 'bg-green-50 dark:bg-green-950/50 text-green-800 dark:text-green-300';
       case 'error':
-        return 'bg-red-50 text-red-800';
+        return 'bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-300';
       case 'warning':
-        return 'bg-yellow-50 text-yellow-800';
+        return 'bg-yellow-50 dark:bg-yellow-950/50 text-yellow-800 dark:text-yellow-300';
       default:
-        return 'bg-blue-50 text-blue-800';
+        return 'bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200';
     }
   };
 
@@ -51,11 +51,11 @@ const NotificationsPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Notifications</h2>
+      <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Notifications</h2>
         
         {notifications.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No notifications</p>
+          <p className="text-gray-500 dark:text-slate-400 text-center py-4">No notifications</p>
         ) : (
           <div className="space-y-4">
             {notifications.map((notification) => (

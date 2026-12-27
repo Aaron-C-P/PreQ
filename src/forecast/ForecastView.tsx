@@ -4,6 +4,7 @@ import {
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
 import { downloadCsv } from '../utils/csv';
+import { useDark } from '../theme/useTheme';
 
 ChartJS.register(BarElement, CategoryScale, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip);
 
@@ -38,23 +39,25 @@ const NAMES: Record<string, string> = {
   'kgn-office': 'Sample Service Office - Kingston',
 };
 const OPEN_MINUTES: Record<string, number> = { 'hwt-bank': 360, 'mobay-bank': 360, 'kgn-office': 420 };
-const BLUE = '#2a78d6';
 const BAND = 'rgba(42, 120, 214, 0.18)';
-const base = {
+const chartOptions = (dark: boolean) => ({
   responsive: true,
   maintainAspectRatio: false,
   interaction: { mode: 'index' as const, intersect: false },
   plugins: { legend: { display: false } },
-  scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
-};
+  scales: {
+    x: { ticks: { color: dark ? '#94a3b8' : '#64748b' }, grid: { display: false } },
+    y: { beginAtZero: true, ticks: { precision: 0, color: dark ? '#94a3b8' : '#64748b' }, grid: { color: dark ? '#1e293b' : '#e2e8f0' } },
+  },
+});
 
 const short = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-JM', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 const Card: React.FC<{ title: string; note?: string; children: React.ReactNode }> = ({ title, note, children }) => (
-  <section className="bg-white rounded-lg shadow p-4 space-y-3">
-    <h2 className="font-semibold text-gray-900">{title}</h2>
-    {note && <p className="text-sm text-gray-500">{note}</p>}
+  <section className="card p-4 space-y-3">
+    <h2 className="font-semibold text-gray-900 dark:text-white">{title}</h2>
+    {note && <p className="text-sm text-gray-500 dark:text-slate-400">{note}</p>}
     {children}
   </section>
 );
@@ -62,10 +65,10 @@ const Card: React.FC<{ title: string; note?: string; children: React.ReactNode }
 const Table: React.FC<{ head: string[]; rows: (string | number)[][] }> = ({ head, rows }) => (
   <div className="overflow-x-auto">
     <table className="w-full text-sm text-left">
-      <thead className="text-gray-500">
+      <thead className="text-gray-500 dark:text-slate-400">
         <tr>{head.map((h) => <th key={h} className="py-1 pr-4 font-medium">{h}</th>)}</tr>
       </thead>
-      <tbody className="divide-y text-gray-900">
+      <tbody className="divide-y text-gray-900 dark:text-white">
         {rows.map((row, i) => (
           <tr key={i}>{row.map((cell, j) => <td key={j} className="py-1 pr-4 tabular-nums">{cell}</td>)}</tr>
         ))}
@@ -80,6 +83,7 @@ const ForecastView: React.FC = () => {
   const [id, setId] = useState('');
   const [minutes, setMinutes] = useState<number | null>(null);
   const [busy, setBusy] = useState(80);
+  const dark = useDark();
 
   useEffect(() => {
     fetch('/forecast.json')
@@ -88,10 +92,12 @@ const ForecastView: React.FC = () => {
       .catch(() => setError('The forecast could not be loaded.'));
   }, []);
 
-  if (error) return <p role="alert" className="text-red-700">{error}</p>;
-  if (!data) return <p className="text-gray-500">Loading forecast…</p>;
+  if (error) return <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>;
+  if (!data) return <p className="text-gray-500 dark:text-slate-400">Loading forecast…</p>;
 
   const branch = data.branches.find((b) => b.id === id) ?? data.branches[0];
+  const base = chartOptions(dark);
+  const BLUE = dark ? '#3987e5' : '#2a78d6';
   const e = branch.evaluation;
   const service = minutes ?? data.averageMinutes;
   const open = OPEN_MINUTES[branch.id] ?? 360;
@@ -102,12 +108,12 @@ const ForecastView: React.FC = () => {
   return (
     <div className="space-y-4">
       {data.source === 'synthetic' && (
-        <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-sm">
+        <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 text-sm">
           <strong>Synthetic data.</strong> Every number on this page comes from invented branch records. It shows that
           the system works, not how any real branch behaves.
         </p>
       )}
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-gray-700 dark:text-slate-300">
         Branch
         <select value={branch.id} onChange={(ev) => setId(ev.target.value)} className="mt-1 block w-full border rounded-md p-2">
           {data.branches.map((b) => <option key={b.id} value={b.id}>{NAMES[b.id] ?? b.id}</option>)}
@@ -128,7 +134,7 @@ const ForecastView: React.FC = () => {
         </div>
         <Table head={['Day', 'Expected', 'Range', 'Tellers needed']}
           rows={branch.forecast.map((d) => [short(d.date), d.expected, `${d.low}–${d.high}`, `${tellers(d.expected)} (up to ${tellers(d.high)})`])} />
-        <button className="text-sm text-blue-700" onClick={() => downloadCsv(`forecast-${branch.id}.csv`, [
+        <button className="text-sm text-blue-700 dark:text-blue-300" onClick={() => downloadCsv(`forecast-${branch.id}.csv`, [
           ['date', 'expected', 'low', 'high', 'data'],
           ...branch.forecast.map((d) => [d.date, d.expected, d.low, d.high, data.source]),
         ])}>
@@ -179,7 +185,7 @@ const ForecastView: React.FC = () => {
 
       <Card title="Model performance"
         note={`Chosen: ${e.model} (${e.outcome}). MAE is the average miss in customers; WAPE is that miss as a share of all customers.`}>
-        <p className="text-sm text-gray-900">
+        <p className="text-sm text-gray-900 dark:text-white">
           Final test from {e.testFrom}: MAE <strong>{e.test.mae.toFixed(1)}</strong> ({(e.test.wape * 100).toFixed(1)}% WAPE),
           against {e.baselineTest.mae.toFixed(1)} for {e.baseline.toLowerCase()}. The 80% range held {Math.round(e.coverage * 100)}% of days.
         </p>
@@ -194,7 +200,7 @@ const ForecastView: React.FC = () => {
           rows={[[quality.rows, quality.first, quality.last, quality.missingOpenDays, quality.rowsOnClosedDays, quality.unusualDays]]} />
       </Card>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-slate-400">
         Not shown because synthetic records cannot support them: branch ranking, anomaly alerts and predicted waiting
         times. Live queue waits are estimated on the queue pages from who is in line.
       </p>

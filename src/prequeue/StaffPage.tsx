@@ -56,8 +56,8 @@ const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () =>
       <Alert message={actionError || error} />
       {board && (
         <section className="card p-4 text-center">
-          <p className="text-sm text-gray-500">Check-in code for {board.date}. Display this inside the branch only.</p>
-          <p className="text-5xl font-bold tracking-widest text-blue-700">{board.arrivalCode}</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Check-in code for {board.date}. Display this inside the branch only.</p>
+          <p className="text-5xl font-bold tracking-widest text-blue-700 dark:text-blue-300">{board.arrivalCode}</p>
         </section>
       )}
       <section className="card p-4 flex flex-wrap gap-3 items-center">
@@ -68,7 +68,7 @@ const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () =>
           </select>
         </label>
         <button onClick={callNext} className="btn-primary">Call next</button>
-        {message && <p role="status" className="font-medium text-gray-900">{message}</p>}
+        {message && <p role="status" className="font-medium text-gray-900 dark:text-white">{message}</p>}
       </section>
       <section className="card p-4 flex flex-wrap gap-3 items-center">
         <select value={serviceId} onChange={(e) => setServiceId(e.target.value)} aria-label="Walk-in service"
@@ -81,13 +81,13 @@ const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () =>
         <button onClick={addWalkIn} className="btn-secondary">Add walk-in</button>
       </section>
       <section className="card divide-y">
-        {open.length === 0 && <p className="p-4 text-gray-500">The line is empty.</p>}
+        {open.length === 0 && <p className="p-4 text-gray-500 dark:text-slate-400">The line is empty.</p>}
         {open.map((t) => (
           <div key={t.id} className="p-3 flex justify-between items-center gap-3">
             <div>
               <span className="font-semibold">{t.code}</span>
-              {t.priority && <span className="ml-2 text-xs bg-amber-100 text-amber-800 rounded px-2 py-0.5">Priority</span>}
-              <p className="text-sm text-gray-500">
+              {t.priority && <span className="ml-2 text-xs bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 rounded px-2 py-0.5">Priority</span>}
+              <p className="text-sm text-gray-500 dark:text-slate-400">
                 {branch.services.find((s) => s.id === t.serviceId)?.name} ·{' '}
                 {t.status === 'serving' ? `at counter ${t.counter}` : t.status === 'arrived' ? 'in the branch' : 'not here yet'}
               </p>
@@ -102,8 +102,8 @@ const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () =>
         ))}
       </section>
       <div className="flex justify-between text-sm">
-        <button onClick={download} className="text-blue-700">Download arrival counts (CSV)</button>
-        <button onClick={onSignOut} className="text-gray-500">Sign out</button>
+        <button onClick={download} className="text-blue-700 dark:text-blue-300">Download arrival counts (CSV)</button>
+        <button onClick={onSignOut} className="text-gray-500 dark:text-slate-400">Sign out</button>
       </div>
     </>
   );
@@ -124,7 +124,7 @@ export const StaffDesk: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 text-gray-900">
+    <div className="space-y-4 text-gray-900 dark:text-white">
       <Alert message={error} />
       {!staffKey ? (
         <form className="card p-4 space-y-3" onSubmit={(e) => { e.preventDefault(); signIn(draft); }}>
@@ -134,7 +134,7 @@ export const StaffDesk: React.FC = () => {
               className="mt-1 block w-full border rounded-md p-2" />
           </label>
           {hint?.demoStaffKey && (
-            <p className="text-sm text-gray-500">Public demonstration. Staff key: {hint.demoStaffKey}</p>
+            <p className="text-sm text-gray-500 dark:text-slate-400">Public demonstration. Staff key: {hint.demoStaffKey}</p>
           )}
           <button className="btn-primary">Open desk</button>
         </form>

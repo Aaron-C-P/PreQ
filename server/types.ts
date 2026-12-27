@@ -14,6 +14,8 @@ export interface Branch {
   services: Service[];
 }
 
+export interface Estimate { aheadHere: number; aheadTotal: number; minMinutes: number; maxMinutes: number }
+
 export interface Config { branches: Branch[]; holidays: string[] }
 
 export type Status = 'queued' | 'arrived' | 'serving' | 'served' | 'missed' | 'cancelled';

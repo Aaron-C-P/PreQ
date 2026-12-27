@@ -65,9 +65,9 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white shadow rounded-lg p-6">
+      <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Profile Settings</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Profile Settings</h2>
           {!isEditing && (
             <button
               onClick={() => setIsEditing(true)}
@@ -79,7 +79,7 @@ const ProfilePage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+          <div className="mb-4 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-md">
             <p className="text-red-600 text-sm">{error}</p>
           </div>
         )}
@@ -157,7 +157,7 @@ const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 rounded-md hover:bg-gray-200 transition-colors"
               >
                 Cancel
               </button>

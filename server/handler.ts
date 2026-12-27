@@ -1,4 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
+import { createAssistant, type Forecast, type Summary } from './assist.ts';
+import { jamaicaTime } from './calendar.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { QueueError, type QueueService } from './service.ts';
 import { publicTicket } from './view.ts';
@@ -28,6 +30,8 @@ export interface Options {
   trustProxy?: boolean;
   /** Set only when the staff key is a public demonstration key. */
   demoKey?: string;
+  /** Used by the visit assistant to suggest a quieter day. */
+  forecast?: Forecast;
 }
 
 /** Runs one piece of queue work against current data, saving whatever it changed. */
@@ -35,6 +39,8 @@ export type Runner = <T>(work: (queue: QueueService) => T, readOnly: boolean) =>
 
 export function createHandler(run: Runner, options: Options) {
   const joins = new Map<string, number[]>();
+  const questions = new Map<string, number[]>();
+  const assist = createAssistant(options.forecast);
   const limit = options.joinsPerHour ?? 10;
 
   function checkStaff(req: IncomingMessage): void {
@@ -46,12 +52,12 @@ export function createHandler(run: Runner, options: Options) {
   }
 
   // Counted per server process, so on serverless hosting this is only a soft limit.
-  function checkRate(req: IncomingMessage): void {
+  function checkRate(req: IncomingMessage, seen = joins, most = limit, what = 'tickets'): void {
     const forwarded = options.trustProxy ? String(req.headers['x-real-ip'] ?? '') : '';
     const who = forwarded || (req.socket.remoteAddress ?? 'unknown');
-    const recent = (joins.get(who) ?? []).filter((t) => Date.now() - t < HOUR_MS);
-    if (recent.length >= limit) throw new QueueError('Too many tickets from this connection', 429);
-    joins.set(who, [...recent, Date.now()]);
+    const recent = (seen.get(who) ?? []).filter((t) => Date.now() - t < HOUR_MS);
+    if (recent.length >= most) throw new QueueError(`Too many ${what} from this connection`, 429);
+    seen.set(who, [...recent, Date.now()]);
   }
 
   async function route(req: IncomingMessage, path: string): Promise<unknown> {
@@ -61,6 +67,15 @@ export function createHandler(run: Runner, options: Options) {
 
     if (area === 'hint' && !post) return { demoStaffKey: options.demoKey ?? null };
     if (area === 'branches' && !post) return run((q) => q.listBranches(), true);
+    if (area === 'assist' && post) {
+      const question = String((await body(req)).question ?? '').trim().slice(0, 300);
+      if (!question) throw new QueueError('Ask a question first');
+      checkRate(req, questions, 30, 'questions');
+      const branches = await run((q) => q.listBranches(), true);
+      // On Vercel each request carries a short-lived token for its AI service.
+      const token = options.trustProxy ? String(req.headers['x-vercel-oidc-token'] ?? '') : '';
+      return assist(question, branches as Summary[], jamaicaTime(new Date()).date, process.env.AI_GATEWAY_API_KEY || token);
+    }
     if (area === 'tickets') {
       if (post && !a) {
         const input = await body(req);

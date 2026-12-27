@@ -18,21 +18,21 @@ const AdminOverview: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {stats.map(([label, value]) => (
-          <div key={label} className="bg-white rounded-lg shadow p-5">
-            <p className="text-sm text-gray-500">{label}</p>
-            <p className="text-2xl font-semibold text-gray-900">{value}</p>
+          <div key={label} className="bg-white dark:bg-slate-900 rounded-lg shadow p-5">
+            <p className="text-sm text-gray-500 dark:text-slate-400">{label}</p>
+            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{value}</p>
           </div>
         ))}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-lg shadow">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Application status</h3>
           <ApplicationsChart applications={data.applications} />
         </div>
-        <div className="bg-white p-6 rounded-lg shadow">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Applications in the last 7 days</h3>
           <UserActivityChart applications={data.applications} />
         </div>

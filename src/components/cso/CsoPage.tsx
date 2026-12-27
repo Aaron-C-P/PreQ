@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import ThemeToggle from '../../theme/ThemeToggle';
 import { StaffDesk } from '../../prequeue/StaffPage';
 import ApplicationsPanel from '../common/ApplicationsPanel';
 
@@ -10,11 +11,12 @@ const CsoPage: React.FC = () => {
   const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0]);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-left">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 text-left">
       <header className="bg-blue-800 text-white">
         <div className="max-w-4xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
           <h1 className="text-xl font-bold">PreQue officer</h1>
           <div className="flex items-center gap-4 text-sm">
+            <ThemeToggle />
             <span>{user?.email}</span>
             <button onClick={signOut} className="underline">Sign out</button>
           </div>
