@@ -4,6 +4,8 @@ A pre-queue for banks and service offices in Jamaica, plus a small application p
 
 The branches in `server/config/branches.json` are **made-up samples**.
 
+**Live demo:** https://preq.vercel.app (sample branches, synthetic forecast data).
+
 ## Try it now (demo, no Firebase needed)
 
 Needs Node 24 or later.
