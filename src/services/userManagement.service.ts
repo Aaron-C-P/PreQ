@@ -1,5 +1,5 @@
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { db, auth } from '../firebase/firebase';
 import { User } from '../types/admin';
 import { statsService } from './stats.service';
@@ -20,7 +20,8 @@ export const userManagementService = {
 
   async createUser(userData: Omit<User, 'id'>): Promise<void> {
     try {
-      const tempPassword = '123456';
+      // Random and never shown: the new user sets their own through the emailed link.
+      const tempPassword = `${crypto.randomUUID()}Aa1!`;
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         userData.email,
@@ -55,7 +56,7 @@ export const userManagementService = {
       // Update stats
       await statsService.incrementUsers();
 
-      // console.log (debugged)('User created successfully with temporary password:', tempPassword);
+      await sendPasswordResetEmail(auth, userData.email);
     } catch (error: any) {
       console.error('Error creating user:', error);
       throw new Error(error.message || 'Failed to create user');

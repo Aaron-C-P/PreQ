@@ -49,3 +49,7 @@ npm run typecheck:server
 `npm run build` fails on type errors in the older screens that predate the pre-queue; `npm start` uses `vite build`, which skips type checking.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the rules, design choices, limits and roadmap.
+
+## Staff accounts for the older screens
+
+No passwords are kept in the code. The setup scripts read `ADMIN_PASSWORD` or `CSO_PASSWORD` from the environment. Admin sign-in only admits accounts that have a document in the `adminUsers` collection; with the included Firestore rules, create the first one in the Firebase console. Users added by an admin receive an email link to set their password.

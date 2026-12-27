@@ -17,16 +17,6 @@ export const useAdminAuth = () => {
     setError(null);
 
     try {
-      // First verify if these are admin credentials
-      const isValidAdmin = email === AUTH_CONSTANTS.ADMIN.EMAIL && 
-                         password === AUTH_CONSTANTS.ADMIN.PASSWORD;
-      
-      if (!isValidAdmin) {
-        setError('Invalid admin credentials');
-        setLoading(false);
-        return;
-      }
-
       // Login with Firebase
       const { user } = await authService.loginWithCredentials(email, password);
       
@@ -36,8 +26,13 @@ export const useAdminAuth = () => {
         return;
       }
 
-      // Create admin document and initial stats
-      await adminAuthService.createAdminDocument(user.uid);
+      // Only accounts listed in adminUsers may continue
+      if (!(await adminAuthService.isAdminUser(user.uid))) {
+        setError('Access denied. Not an admin account.');
+        await authService.logout();
+        setLoading(false);
+        return;
+      }
       
       // Set admin session
       localStorage.setItem('isAdmin', 'true');

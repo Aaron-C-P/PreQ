@@ -17,7 +17,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const ADMIN_EMAIL = 'admin@admin.com';
-const ADMIN_PASSWORD = '123admin4321';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) {
+  console.error('Set the ADMIN_PASSWORD environment variable first.');
+  process.exit(1);
+}
 
 async function setupAdmin() {
   try {
@@ -68,7 +72,6 @@ async function setupAdmin() {
 
     // console.log (debugged)('Admin setup completed successfully');
     // console.log (debugged)('Admin email:', ADMIN_EMAIL);
-    // console.log (debugged)('Admin password:', ADMIN_PASSWORD);
     
     process.exit(0);
   } catch (error) {

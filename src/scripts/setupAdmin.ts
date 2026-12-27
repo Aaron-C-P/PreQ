@@ -17,7 +17,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const ADMIN_EMAIL = 'admin@admin.com';
-const ADMIN_PASSWORD = 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? '';
+if (!ADMIN_PASSWORD) {
+  console.error('Set the ADMIN_PASSWORD environment variable first.');
+  process.exit(1);
+}
 
 async function setupAdmin() {
   try {
@@ -45,7 +49,6 @@ async function setupAdmin() {
 
     // console.log (debugged)('Admin user created successfully');
     // console.log (debugged)('Email:', ADMIN_EMAIL);
-    // console.log (debugged)('Password:', ADMIN_PASSWORD);
     // console.log (debugged)('Admin UID:', userCredential.user.uid);
   } catch (error: any) {
     if (error.code === 'auth/email-already-in-use') {
