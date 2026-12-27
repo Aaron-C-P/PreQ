@@ -6,6 +6,7 @@ export interface Task {
 }
 
 export interface Notification {
+  userId: string;
   id: string;
   message: string;
   type: 'info' | 'warning' | 'success' | 'error';

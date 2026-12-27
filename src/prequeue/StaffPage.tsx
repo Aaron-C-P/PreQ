@@ -108,7 +108,7 @@ const Desk: React.FC<{ branch: BranchSummary; staffKey: string; onSignOut: () =>
   );
 };
 
-const StaffPage: React.FC = () => {
+export const StaffDesk: React.FC = () => {
   const { data: branches, error } = usePolled(loadBranches, 60000);
   const [staffKey, setStaffKey] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [draft, setDraft] = useState('');
@@ -122,7 +122,7 @@ const StaffPage: React.FC = () => {
   };
 
   return (
-    <Shell title="Staff desk">
+    <div className="space-y-4 text-gray-900">
       <Alert message={error} />
       {!staffKey ? (
         <form className="card p-4 space-y-3" onSubmit={(e) => { e.preventDefault(); signIn(draft); }}>
@@ -142,8 +142,14 @@ const StaffPage: React.FC = () => {
           <Desk key={branch.id} branch={branch} staffKey={staffKey} onSignOut={() => signIn('')} />
         </>
       )}
-    </Shell>
+    </div>
   );
 };
+
+const StaffPage: React.FC = () => (
+  <Shell title="Staff desk">
+    <StaffDesk />
+  </Shell>
+);
 
 export default StaffPage;

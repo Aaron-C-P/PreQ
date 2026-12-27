@@ -8,6 +8,12 @@ phone / staff desk --HTTP--> server/api.ts --> server/service.ts --> server/stor
                                    server/queue.ts + calendar.ts (pure rules)
 ```
 
+## Accounts and applications
+
+Sign-in and applications use Firebase. A role comes from the `adminUsers` and `csoUsers` collections, which only admins can write; `firestore.rules` enforces who reads what. `src/demo/` replaces Firebase with browser storage for `npm run demo`.
+
+The queue server does not check Firebase sign-ins: its desk uses the separate staff key.
+
 ## Queue rules
 
 - A ticket is for today until closing time, otherwise the next open day (Jamaica time, weekends and listed holidays skipped).

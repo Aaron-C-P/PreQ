@@ -1,12 +1,11 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import AdminLayout from '../../components/admin/layout/AdminLayout';
 import AdminOverview from './dashboard/AdminOverview';
 import AdminApplications from './applications/AdminApplications';
 import AdminQueue from './queue/AdminQueue';
 import AdminUsers from './users/AdminUsers';
 import AdminReports from './reports/AdminReports';
-import AdminSettings from './settings/AdminSettings';
 
 const AdminDashboard: React.FC = () => {
   return (
@@ -17,7 +16,7 @@ const AdminDashboard: React.FC = () => {
         <Route path="queue" element={<AdminQueue />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="reports" element={<AdminReports />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>
   );

@@ -1,53 +1,47 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuthForm } from '../../../hooks/useAuthForm';
-import LoadingSpinner from '../../common/LoadingSpinner';
-import AuthFormFields from '../AuthFormFields';
+import { authService } from '../../../services/auth.service';
+import InputField from '../../common/InputField';
+
+const FIELDS = [
+  ['firstName', 'First name', 'text'],
+  ['lastName', 'Last name', 'text'],
+  ['phoneNumber', 'Phone number', 'tel'],
+  ['email', 'Email', 'email'],
+  ['password', 'Password', 'password'],
+] as const;
 
 const RegisterForm: React.FC = () => {
-  const { formState, handleSubmit, loading, error } = useAuthForm({ 
-    isSignup: true, 
-    redirectTo: '/dashboard' 
-  });
+  const [form, setForm] = useState({ firstName: '', lastName: '', phoneNumber: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  if (loading) {
-    return <LoadingSpinner />;
-  }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await authService.register(form);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
 
   return (
-    <div>
-      <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-        Create your account
-      </h2>
-      
-      {error && (
-        <div className="mt-4 bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-
-      <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-        <AuthFormFields formState={formState} />
-        
-        <div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            Sign up
-          </button>
-        </div>
-
-        <div className="text-sm text-center">
-          <Link
-            to="/login"
-            className="font-medium text-blue-600 hover:text-blue-500"
-          >
-            Already have an account? Sign in
-          </Link>
-        </div>
+    <div className="space-y-4">
+      <h2 className="text-center text-2xl font-extrabold text-gray-900">Create your account</h2>
+      {error && <p role="alert" className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</p>}
+      <form className="space-y-4" onSubmit={submit}>
+        {FIELDS.map(([name, label, type]) => (
+          <InputField key={name} label={label} name={name} type={type} value={form[name]} required
+            onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
+        ))}
+        <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">Sign up</button>
       </form>
+      <p className="text-sm text-center">
+        <Link to="/login" className="font-medium text-blue-600">Already have an account? Sign in</Link>
+      </p>
     </div>
   );
 };

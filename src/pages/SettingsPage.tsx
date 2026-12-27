@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
 import { settingsService } from '../services/settings.service';
 import InputField from '../components/common/InputField';
 
 const SettingsPage: React.FC = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -26,6 +24,7 @@ const SettingsPage: React.FC = () => {
 
   // Account deletion state
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,8 +44,8 @@ const SettingsPage: React.FC = () => {
       );
       setSuccessMessage('Password updated successfully');
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -60,10 +59,10 @@ const SettingsPage: React.FC = () => {
 
     try {
       await settingsService.updateEmail(emailData.newEmail, emailData.password);
-      setSuccessMessage('Email updated successfully. Please verify your new email.');
+      setSuccessMessage('Check your new email address for a link to confirm the change.');
       setEmailData({ newEmail: '', password: '' });
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -80,10 +79,10 @@ const SettingsPage: React.FC = () => {
     setError('');
 
     try {
-      await settingsService.deleteAccount();
+      await settingsService.deleteAccount(deletePassword);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -169,6 +168,14 @@ const SettingsPage: React.FC = () => {
             </p>
           </div>
           <form onSubmit={handleDeleteAccount} className="space-y-4">
+            <InputField
+              label="Your password"
+              name="deletePassword"
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              required
+            />
             <InputField
               label="Type DELETE to confirm"
               name="deleteConfirmation"

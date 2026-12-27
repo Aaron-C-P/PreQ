@@ -1,30 +1,13 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { homeFor } from '../../services/auth.service';
 import LoadingSpinner from '../common/LoadingSpinner';
 
-interface AuthRedirectProps {
-  children: React.ReactNode;
-}
-
-const AuthRedirect: React.FC<AuthRedirectProps> = ({ children }) => {
+const AuthRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading, role } = useAuth();
-
-  if (loading) {
-    return <LoadingSpinner />;
-  }
-
-  if (user) {
-    // Redirect based on user role
-    if (role === 'admin') {
-      return <Navigate to="/admin" replace />;
-    } else if (role === 'cso') {
-      return <Navigate to="/cso" replace />;
-    }
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <>{children}</>;
+  if (loading) return <LoadingSpinner />;
+  return user ? <Navigate to={homeFor(role)} replace /> : <>{children}</>;
 };
 
 export default AuthRedirect;

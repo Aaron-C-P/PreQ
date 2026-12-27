@@ -5,18 +5,16 @@ import {
   UserIcon,
   QueueListIcon,
   BellIcon,
-  Cog6ToothIcon,
-  QuestionMarkCircleIcon
+  Cog6ToothIcon
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 
 const navItems = [
   { path: '/dashboard', icon: HomeIcon, label: 'Dashboard' },
-  { path: '/dashboard/queue', icon: QueueListIcon, label: 'Queue Status' },
+  { path: '/queue', icon: QueueListIcon, label: 'Join a queue' },
   { path: '/dashboard/profile', icon: UserIcon, label: 'Profile' },
   { path: '/dashboard/notifications', icon: BellIcon, label: 'Notifications' },
   { path: '/dashboard/settings', icon: Cog6ToothIcon, label: 'Settings' },
-  { path: '/dashboard/support', icon: QuestionMarkCircleIcon, label: 'Support' },
 ];
 
 const Sidebar: React.FC = () => {

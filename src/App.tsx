@@ -1,9 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import AuthPage from './components/Auth/AuthPage';
-import AdminAuthPage from './components/Auth/admin/AdminAuthPage';
-import CsoAuthPage from './components/Auth/cso/CsoAuthPage';
+import AuthLayout from './components/Auth/layout/AuthLayout';
+import LoginForm from './components/Auth/forms/LoginForm';
+import { AuthProvider } from './context/AuthContext';
 import DashboardLayout from './components/dashboard/DashboardLayout';
 import DashboardHome from './pages/DashboardHome';
 import ProfilePage from './pages/ProfilePage';
@@ -17,11 +18,11 @@ import NotificationsPage from './pages/NotificationsPage';
 import JoinPage from './prequeue/JoinPage';
 import TicketPage from './prequeue/TicketPage';
 import StaffPage from './prequeue/StaffPage';
-import './App.css';
 
 const App: React.FC = () => {
   return (
     <Router>
+      <AuthProvider>
       <Routes>
         {/* Public routes */}
         <Route path="/queue" element={<JoinPage />} />
@@ -40,7 +41,7 @@ const App: React.FC = () => {
           path="/admin/login"
           element={
             <AuthRedirect>
-              <AdminAuthPage />
+              <AuthLayout><LoginForm title="Admin sign in" /></AuthLayout>
             </AuthRedirect>
           }
         />
@@ -48,7 +49,7 @@ const App: React.FC = () => {
           path="/cso/login"
           element={
             <AuthRedirect>
-              <CsoAuthPage />
+              <AuthLayout><LoginForm title="Officer sign in" /></AuthLayout>
             </AuthRedirect>
           }
         />
@@ -81,7 +82,7 @@ const App: React.FC = () => {
         <Route
           path="/admin/*"
           element={
-            <AuthGuard requireAdmin>
+            <AuthGuard allow={['admin']}>
               <AdminDashboard />
             </AuthGuard>
           }
@@ -91,12 +92,14 @@ const App: React.FC = () => {
         <Route
           path="/cso/*"
           element={
-            <AuthGuard requireCso>
+            <AuthGuard allow={['cso', 'admin']}>
               <CsoPage />
             </AuthGuard>
           }
         />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </AuthProvider>
     </Router>
   );
 };

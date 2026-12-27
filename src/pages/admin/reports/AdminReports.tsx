@@ -1,44 +1,36 @@
 import React from 'react';
+import { useAdminData } from '../../../hooks/useAdminData';
+import LoadingSpinner from '../../../components/common/LoadingSpinner';
+import { taxServices } from '../../../types/services';
+import { downloadCsv } from '../../../utils/csv';
 
 const AdminReports: React.FC = () => {
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">Reports</h2>
-        <div className="flex space-x-4">
-          <select className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-            <option value="yearly">Yearly</option>
-          </select>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            Generate Report
-          </button>
-        </div>
-      </div>
+  const { data, error } = useAdminData();
+  if (error) return <p className="text-red-600">Error loading reports: {error}</p>;
+  if (!data) return <LoadingSpinner />;
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">Application Statistics</h3>
-          <div className="h-64 bg-gray-100 rounded-lg"></div>
-        </div>
-        
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">Processing Times</h3>
-          <div className="h-64 bg-gray-100 rounded-lg"></div>
-        </div>
-        
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">User Activity</h3>
-          <div className="h-64 bg-gray-100 rounded-lg"></div>
-        </div>
-        
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">Queue Performance</h3>
-          <div className="h-64 bg-gray-100 rounded-lg"></div>
-        </div>
+  const rows = taxServices.map((service) => {
+    const mine = data.applications.filter((a) => a.serviceId === service.id);
+    const count = (status: string) => mine.filter((a) => a.status === status).length;
+    return [service.name, mine.length, count('pending') + count('under_review'), count('approved'), count('rejected')];
+  });
+  const header = ['Service', 'Total', 'Open', 'Approved', 'Rejected'];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-900">Applications by service</h2>
+        <button onClick={() => downloadCsv('report.csv', [header, ...rows])} className="btn-primary">Export CSV</button>
       </div>
+      <table className="w-full bg-white rounded-lg shadow text-left text-sm">
+        <thead className="bg-gray-50"><tr>{header.map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]} className="border-t">{row.map((cell, i) => <td key={i} className="p-3">{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-sm text-gray-500">Queue arrival counts can be downloaded from Queue Management.</p>
     </div>
   );
 };

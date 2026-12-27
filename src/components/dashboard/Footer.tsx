@@ -10,26 +10,6 @@ const Footer: React.FC = () => {
           <div className="text-gray-600 text-sm">
             © {currentYear} PreQue. All rights reserved.
           </div>
-          <div className="flex space-x-6 mt-4 md:mt-0">
-            <a
-              href="#"
-              className="text-gray-500 hover:text-gray-700 text-sm transition-colors"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="text-gray-500 hover:text-gray-700 text-sm transition-colors"
-            >
-              Terms of Service
-            </a>
-            <a
-              href="#"
-              className="text-gray-500 hover:text-gray-700 text-sm transition-colors"
-            >
-              Contact Support
-            </a>
-          </div>
         </div>
       </div>
     </footer>

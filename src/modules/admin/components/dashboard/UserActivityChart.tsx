@@ -1,77 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js';
+import React from 'react';
+import { CategoryScale, Chart as ChartJS, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { TaxApplication } from '../../../../types/application';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: 'top' as const,
-    },
-    title: {
-      display: false,
-    },
-  },
-  scales: {
-    y: {
-      beginAtZero: true,
-    },
-  },
+  scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
 };
 
-const UserActivityChart: React.FC = () => {
-  const [chartData, setChartData] = useState({
-    labels: [],
-    datasets: [
-      {
-        label: 'Active Users',
-        data: [],
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.5)',
-      },
-    ],
-  });
-
-  useEffect(() => {
-    // Mock data - replace with real data fetching
-    const mockData = {
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      datasets: [
-        {
-          label: 'Active Users',
-          data: [65, 59, 80, 81, 56, 55, 40],
-          borderColor: 'rgb(75, 192, 192)',
-          backgroundColor: 'rgba(75, 192, 192, 0.5)',
-        },
-      ],
-    };
-
-    setChartData(mockData);
-  }, []);
-
+const UserActivityChart: React.FC<{ applications: TaxApplication[] }> = ({ applications }) => {
+  const days = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (6 - i) * DAY_MS).toDateString());
   return (
     <div style={{ height: '300px' }}>
-      <Line options={options} data={chartData} />
+      <Line options={options} data={{
+        labels: days.map((d) => d.slice(0, 10)),
+        datasets: [{
+          label: 'New applications',
+          data: days.map((d) => applications.filter((a) => new Date(a.createdAt).toDateString() === d).length),
+          borderColor: '#0d9488',
+        }],
+      }} />
     </div>
   );
 };

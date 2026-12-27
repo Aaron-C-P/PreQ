@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { applicationService } from '../services/application.service';
 import { profileService } from '../services/profile.service';
+import { TaxApplication } from '../types/application';
 import { taxServices } from '../types/services';
 import InputField from '../components/common/InputField';
 
@@ -13,7 +14,7 @@ const ApplicationForm: React.FC = () => {
   const [error, setError] = useState('');
   
   const [formData, setFormData] = useState({
-    applicationType: 'individual',
+    applicationType: 'individual' as TaxApplication['applicationType'],
     serviceId: '',
     personalInfo: {
       fullName: '',
@@ -32,7 +33,7 @@ const ApplicationForm: React.FC = () => {
     taxInfo: {
       taxYear: new Date().getFullYear() - 1,
       estimatedIncome: 0,
-      filingStatus: 'single',
+      filingStatus: 'single' as TaxApplication['taxInfo']['filingStatus'],
       hasDependents: false,
       numberOfDependents: 0,
     },
@@ -95,21 +96,16 @@ const ApplicationForm: React.FC = () => {
         userId: user.uid,
       });
       navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (section: string, field: string, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [section]: {
-        ...prev[section as keyof typeof prev],
-        [field]: value
-      }
-    }));
+  type Section = 'personalInfo' | 'contactInfo' | 'taxInfo';
+  const handleChange = (section: Section, field: string, value: string | number | boolean) => {
+    setFormData(prev => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
   };
 
   return (
@@ -191,7 +187,7 @@ const ApplicationForm: React.FC = () => {
                 required
               />
               <InputField
-                label="Social Security Number"
+                label="TRN (Taxpayer Registration Number)"
                 name="ssn"
                 type="text"
                 value={formData.personalInfo.ssn}

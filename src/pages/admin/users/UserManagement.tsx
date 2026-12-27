@@ -15,8 +15,8 @@ const UserManagement: React.FC = () => {
       const fetchedUsers = await userManagementService.getAllUsers();
       setUsers(fetchedUsers);
       setError(null);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -32,8 +32,9 @@ const UserManagement: React.FC = () => {
       await userManagementService.createUser(userData);
       await fetchUsers();
       setIsModalOpen(false);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
+      throw err;
     }
   };
 
@@ -42,8 +43,8 @@ const UserManagement: React.FC = () => {
       setError(null);
       await userManagementService.updateUserRole(userId, role);
       await fetchUsers();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 

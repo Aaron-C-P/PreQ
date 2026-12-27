@@ -1,21 +1,10 @@
 # PreQue
 
-A pre-queue for banks and service offices in Jamaica: take a number from your phone, arrive near your turn, and check in with a code shown inside the branch.
+A pre-queue for banks and service offices in Jamaica, plus a small application portal: take a number from your phone, arrive near your turn, check in with a code shown inside the branch, and track applications online.
 
 The branches in `server/config/branches.json` are **made-up samples**.
 
-## What works
-
-| Who | Can do | Page |
-|---|---|---|
-| Customer | See the line, join (also before opening), check in, track position, cancel | `/queue` |
-| Staff | Show the check-in code, call next, mark served or no-show, add walk-ins, download arrival counts | `/queue/staff` |
-
-No name, phone number or account details are collected for the pre-queue.
-
-The older sign-up, application, admin and officer screens (Firebase) are still in the app and are **not** connected to this queue.
-
-## Run it
+## Try it now (demo, no Firebase needed)
 
 Needs Node 24 or later.
 
@@ -24,32 +13,54 @@ npm ci
 ```
 
 ```powershell
+$env:STAFF_KEY = "choose-a-long-key"; npm run demo
+```
+
+Open http://127.0.0.1:8787.
+
+| Demo account | Sees |
+|---|---|
+| `customer@demo.test` | Applications, notifications, profile, settings |
+| `officer@demo.test` | Queue desk and application review |
+| `admin@demo.test` | Everything, including users and reports |
+
+The demo password is `demo1234`. The queue desk also asks for the `STAFF_KEY`.
+
+Demo mode keeps accounts and applications in your browser and enforces **no security**. Never enter real information.
+
+## Run with Firebase
+
+```powershell
 $env:STAFF_KEY = "choose-a-long-key"; npm start
 ```
 
-Open http://127.0.0.1:8787/queue. For development, run `npm run server` and `npm run dev` in two terminals.
+Before that, in your Firebase project:
+
+1. Turn on Email/Password sign-in.
+2. Deploy the rules: `npx firebase-tools deploy --only firestore:rules --project <your-project-id>`
+3. Create the first admin: add a user under Authentication, then a Firestore document `adminUsers/<that user's UID>`. Add officers and other users from the admin Users page.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `STAFF_KEY` | random, printed at start | Key for the staff desk |
+| `STAFF_KEY` | random, printed at start | Key for the queue desk |
 | `PORT` | 8787 | Server port |
 | `HOST` | 127.0.0.1 | Set to `0.0.0.0` to allow other devices |
-| `DATA_FILE` | `server/data/queue.json` | Where tickets are kept |
+| `DATA_FILE` | `server/data/queue.json` | Where queue tickets are kept |
 
-## Test it
+For development, run `npm run server` and `npm run dev` in two terminals (`npm run dev -- --mode demo` for demo mode).
+
+## Check it
 
 ```powershell
 npm test
 ```
 
 ```powershell
-npm run typecheck:server
+npm run build
 ```
 
-`npm run build` fails on type errors in the older screens that predate the pre-queue; `npm start` uses `vite build`, which skips type checking.
+```powershell
+npm run lint
+```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the rules, design choices, limits and roadmap.
-
-## Staff accounts for the older screens
-
-No passwords are kept in the code. The setup scripts read `ADMIN_PASSWORD` or `CSO_PASSWORD` from the environment. Admin sign-in only admits accounts that have a document in the `adminUsers` collection; with the included Firestore rules, create the first one in the Firebase console. Users added by an admin receive an email link to set their password.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the queue rules, limits and roadmap.

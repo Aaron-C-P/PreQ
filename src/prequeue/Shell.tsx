@@ -6,7 +6,10 @@ const Shell: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
     <header className="bg-blue-700 text-white">
       <div className="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
         <Link to="/queue" className="text-xl font-bold">PreQue</Link>
-        <Link to="/queue/staff" className="text-sm text-blue-100 hover:text-white">Staff</Link>
+        <nav className="flex gap-4 text-sm text-blue-100">
+          <Link to="/" className="hover:text-white">Home</Link>
+          <Link to="/queue/staff" className="hover:text-white">Staff</Link>
+        </nav>
       </div>
     </header>
     <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">

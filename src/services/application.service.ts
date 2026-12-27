@@ -1,69 +1,43 @@
-import { collection, addDoc, getDocs, query, where, doc, getDoc, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import { TaxApplication } from '../types/application';
-import { statsService } from './stats.service';
+import { notificationService } from './notification.service';
+
+export type NewApplication = Omit<TaxApplication, 'id' | 'createdAt' | 'updatedAt' | 'status'>;
+
+const newestFirst = (a: TaxApplication, b: TaxApplication) => b.createdAt.localeCompare(a.createdAt);
+const toList = (snapshot: { docs: { id: string; data: () => object }[] }) =>
+  snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as TaxApplication).sort(newestFirst);
 
 export const applicationService = {
-  async createApplication(application: Omit<TaxApplication, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<TaxApplication> {
-    try {
-      const timestamp = new Date().toISOString();
-      const newApplication = {
-        ...application,
-        status: 'pending',
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      };
-      
-      const docRef = await addDoc(collection(db, 'applications'), newApplication);
-      await statsService.incrementApplications();
-      
-      return {
-        id: docRef.id,
-        ...newApplication
-      } as TaxApplication;
-    } catch (error) {
-      console.error('Error creating application:', error);
-      throw error;
-    }
+  async createApplication(application: NewApplication): Promise<void> {
+    const timestamp = new Date().toISOString();
+    await addDoc(collection(db, 'applications'), {
+      ...application, status: 'pending', createdAt: timestamp, updatedAt: timestamp,
+    });
   },
 
   async getUserApplications(userId: string): Promise<TaxApplication[]> {
-    try {
-      const q = query(collection(db, 'applications'), where('userId', '==', userId));
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as TaxApplication[];
-    } catch (error) {
-      console.error('Error fetching applications:', error);
-      throw error;
-    }
+    return toList(await getDocs(query(collection(db, 'applications'), where('userId', '==', userId))));
   },
 
   async getAllApplications(): Promise<TaxApplication[]> {
-    try {
-      const snapshot = await getDocs(collection(db, 'applications'));
-      return snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as TaxApplication[];
-    } catch (error) {
-      console.error('Error fetching all applications:', error);
-      throw error;
-    }
+    return toList(await getDocs(collection(db, 'applications')));
   },
 
-  async updateApplication(id: string, updates: Partial<TaxApplication>): Promise<void> {
-    try {
-      const docRef = doc(db, 'applications', id);
-      await updateDoc(docRef, {
-        ...updates,
-        updatedAt: new Date().toISOString()
-      });
-    } catch (error) {
-      console.error('Error updating application:', error);
-      throw error;
-    }
-  }
+  /** Staff decision, followed by a notice to the applicant. */
+  async setStatus(application: TaxApplication, status: TaxApplication['status']): Promise<void> {
+    await updateDoc(doc(db, 'applications', application.id!), { status, updatedAt: new Date().toISOString() });
+    await notificationService.createNotification({
+      userId: application.userId,
+      message: `Your ${application.taxInfo.taxYear} application is now ${status.replace('_', ' ')}.`,
+      type: status === 'approved' ? 'success' : status === 'rejected' ? 'error' : 'info',
+      timestamp: new Date().toISOString(),
+      read: false,
+    });
+  },
+
+  async remove(id: string): Promise<void> {
+    await deleteDoc(doc(db, 'applications', id));
+  },
 };

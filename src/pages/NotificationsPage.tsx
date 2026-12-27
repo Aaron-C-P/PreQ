@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
 import { notificationService } from '../services/notification.service';
 import { Notification } from '../types/dashboard';
 
 const NotificationsPage: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const data = await notificationService.getNotifications();
+        const data = await notificationService.getNotifications(user!.uid);
         setNotifications(data);
       } catch (error) {
         console.error('Error fetching notifications:', error);
@@ -18,8 +20,13 @@ const NotificationsPage: React.FC = () => {
       }
     };
 
-    fetchNotifications();
-  }, []);
+    if (user) fetchNotifications();
+  }, [user]);
+
+  const markRead = async (id: string) => {
+    await notificationService.markAsRead(id);
+    setNotifications((all) => all.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  };
 
   const getNotificationColor = (type: Notification['type']) => {
     switch (type) {
@@ -57,7 +64,10 @@ const NotificationsPage: React.FC = () => {
                 className={`p-4 rounded-lg ${getNotificationColor(notification.type)}`}
               >
                 <div className="flex justify-between items-start">
-                  <p className="text-sm">{notification.message}</p>
+                  <p className={`text-sm ${notification.read ? '' : 'font-semibold'}`}>{notification.message}</p>
+                  {!notification.read && (
+                    <button onClick={() => markRead(notification.id)} className="text-xs underline mx-2">Mark read</button>
+                  )}
                   <span className="text-xs">
                     {new Date(notification.timestamp).toLocaleDateString()}
                   </span>

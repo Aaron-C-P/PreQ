@@ -1,53 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuthForm } from '../../../hooks/useAuthForm';
-import LoadingSpinner from '../../common/LoadingSpinner';
-import AuthFormFields from '../AuthFormFields';
+import { authService } from '../../../services/auth.service';
+import InputField from '../../common/InputField';
 
-const LoginForm: React.FC = () => {
-  const { formState, handleSubmit, loading, error } = useAuthForm({ 
-    isSignup: false, 
-    redirectTo: '/dashboard' 
-  });
+/** One sign-in for everyone; the account's role decides where it lands. */
+const LoginForm: React.FC<{ title?: string }> = ({ title = 'Sign in to your account' }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  if (loading) {
-    return <LoadingSpinner />;
-  }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await authService.login(email, password);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
 
   return (
-    <div>
-      <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-        Sign in to your account
-      </h2>
-      
-      {error && (
-        <div className="mt-4 bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-
-      <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-        <AuthFormFields formState={formState} />
-        
-        <div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            Sign in
-          </button>
-        </div>
-
-        <div className="text-sm text-center">
-          <Link
-            to="/signup"
-            className="font-medium text-blue-600 hover:text-blue-500"
-          >
-            Don't have an account? Sign up
-          </Link>
-        </div>
+    <div className="space-y-4">
+      <h2 className="text-center text-2xl font-extrabold text-gray-900">{title}</h2>
+      {error && <p role="alert" className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</p>}
+      <form className="space-y-4" onSubmit={submit}>
+        <InputField label="Email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <InputField label="Password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">Sign in</button>
       </form>
+      <p className="text-sm text-center">
+        <Link to="/signup" className="font-medium text-blue-600">Don't have an account? Sign up</Link>
+      </p>
+      {import.meta.env.MODE === 'demo' && (
+        <p className="text-xs text-amber-700 text-center">
+          Demo accounts: admin@demo.test, officer@demo.test, customer@demo.test. Password: demo1234
+        </p>
+      )}
     </div>
   );
 };

@@ -43,7 +43,7 @@ const LandingPage: React.FC = () => {
               to="/signup"
               className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-50 transition-colors"
             >
-              Start Free Trial
+              Create an account
             </Link>
             <Link
               to="/admin/login"
@@ -51,6 +51,7 @@ const LandingPage: React.FC = () => {
             >
               Admin Login
             </Link>
+            <Link to="/cso/login" className="text-blue-100 underline self-center">Officer login</Link>
           </div>
         </div>
 

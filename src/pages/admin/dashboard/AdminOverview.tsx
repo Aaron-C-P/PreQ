@@ -1,39 +1,40 @@
 import React from 'react';
-import { useAdminStats } from '../../../hooks/useAdminStats';
-import AdminStats from '../../../components/admin/dashboard/AdminStats';
+import { useAdminData } from '../../../hooks/useAdminData';
 import ApplicationsChart from '../../../modules/admin/components/dashboard/ApplicationsChart';
 import UserActivityChart from '../../../modules/admin/components/dashboard/UserActivityChart';
 import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const AdminOverview: React.FC = () => {
-  const { stats, loading, error } = useAdminStats();
+  const { data, error } = useAdminData();
+  if (error) return <p className="text-red-600">Error loading admin dashboard: {error}</p>;
+  if (!data) return <LoadingSpinner />;
 
-  if (loading) {
-    return <LoadingSpinner />;
-  }
-
-  if (error) {
-    return (
-      <div className="text-red-600 p-4">
-        Error loading admin dashboard: {error}
-      </div>
-    );
-  }
+  const open = data.applications.filter((a) => a.status === 'pending' || a.status === 'under_review').length;
+  const stats = [
+    ['Open applications', open],
+    ['Registered users', data.userCount],
+    ['People in line', data.inLine ?? 'Queue server offline'],
+  ];
 
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
-      
-      <AdminStats stats={stats} />
-
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {stats.map(([label, value]) => (
+          <div key={label} className="bg-white rounded-lg shadow p-5">
+            <p className="text-sm text-gray-500">{label}</p>
+            <p className="text-2xl font-semibold text-gray-900">{value}</p>
+          </div>
+        ))}
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-lg font-semibold mb-4">Application Status</h3>
-          <ApplicationsChart />
+          <h3 className="text-lg font-semibold mb-4">Application status</h3>
+          <ApplicationsChart applications={data.applications} />
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-lg font-semibold mb-4">User Activity</h3>
-          <UserActivityChart />
+          <h3 className="text-lg font-semibold mb-4">Applications in the last 7 days</h3>
+          <UserActivityChart applications={data.applications} />
         </div>
       </div>
     </div>

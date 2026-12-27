@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { deleteApp, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
@@ -15,3 +15,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+/** A separate sign-in session, so creating an account does not sign the admin out. */
+export const createSecondaryAuth = () => {
+  const secondary = initializeApp(firebaseConfig, `create-user-${Date.now()}`);
+  return { auth: getAuth(secondary), dispose: () => deleteApp(secondary) };
+};

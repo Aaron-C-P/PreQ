@@ -8,13 +8,12 @@
     "dev": "vite",
     "server": "node server/index.ts",
     "start": "vite build && node server/index.ts",
+    "demo": "vite build --mode demo && node server/index.ts",
     "test": "node --test \"server/test/*.test.ts\"",
     "typecheck:server": "tsc -p tsconfig.server.json",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "setup-admin": "node src/scripts/setupAdmin.js",
-    "setup-cso": "node src/scripts/setupCso.js"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^18.3.1",
