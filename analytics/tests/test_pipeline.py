@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import data  # noqa: E402
-from calendar_jm import holidays, next_open_days  # noqa: E402
+from calendar_jm import holidays, is_open, next_open_days  # noqa: E402
 from models import BASELINES, Regression, backtest, scores, series, splits  # noqa: E402
 from run import analyse  # noqa: E402
 
@@ -23,6 +24,14 @@ class Calendar(unittest.TestCase):
         self.assertIn(date(2027, 2, 10), holidays(2027))   # Ash Wednesday
         self.assertIn(date(2027, 10, 18), holidays(2027))  # Heroes Day
         self.assertIn(date(2027, 12, 27), holidays(2027))
+
+    def test_matches_the_list_the_queue_uses(self):
+        config = json.loads((Path(__file__).resolve().parents[2] / "server/config/branches.json").read_text())
+        for text in config["holidays"]:
+            day = date.fromisoformat(text)
+            if day.weekday() < 5:
+                self.assertIn(day, holidays(day.year), text)
+        self.assertTrue(is_open(date(2026, 12, 28)))
 
     def test_next_open_days_skip_holidays_and_weekends(self):
         self.assertEqual(next_open_days(date(2026, 12, 31), 2), [date(2027, 1, 4), date(2027, 1, 5)])

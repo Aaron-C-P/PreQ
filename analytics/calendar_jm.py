@@ -30,8 +30,9 @@ def holidays(year: int) -> set[date]:
     fixed = {_observed(date(year, m, d)) for m, d in ((1, 1), (8, 1), (8, 6))}
     days = fixed | {sunday - timedelta(46), sunday - timedelta(2), sunday + timedelta(1), labour, heroes}
     days |= {christmas, boxing}
-    if christmas.weekday() >= 5 or boxing.weekday() >= 5:
-        days.add(date(year, 12, 27) if date(year, 12, 27).weekday() < 5 else date(year, 12, 28))
+    # Only a Sunday holiday moves to a weekday; a Saturday one is not replaced.
+    if 6 in (christmas.weekday(), boxing.weekday()):
+        days.add(date(year, 12, 27))
     return days
 
 
